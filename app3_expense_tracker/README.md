@@ -1,6 +1,6 @@
 # App 3 — Personal Expense & Budget Tracker
 
-A multi-screen Flutter app for tracking daily income and spending.
+A multi-screen **Android mobile app** built with Flutter for tracking daily income and spending (Android project in `android/`, application ID `com.obamomi.app3_expense_tracker`). The web target is only used for previewing and screenshots.
 
 ## Features
 

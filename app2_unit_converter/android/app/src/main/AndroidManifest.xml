@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="app2_unit_converter"
+        android:label="Smart Unit &amp; CGPA Calculator"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

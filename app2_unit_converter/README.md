@@ -1,6 +1,8 @@
 # App 2 — Smart Unit & CGPA Calculator
 
-A two-tab Flutter utility for students:
+A two-tab **Android mobile app** built with Flutter (Android project in `android/`, application ID `com.obamomi.app2_unit_converter`). The web target is only used for previewing and screenshots.
+
+Features:
 
 1. **Unit Converter** — Temperature (°C / °F / K), Length and Weight conversions with live results, a swap-units button and input validation.
 2. **Quick CGPA Calculator** — add courses (title, credit units 1–6, grade A–F on the 5-point scale), see GPA, total units, quality points and degree classification update instantly, remove courses, and optionally include previous CGPA/units to compute a cumulative CGPA.
