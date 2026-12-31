@@ -22,7 +22,8 @@ tau-csc307-holiday-2410mss078/
 │   │   ├── main.dart
 │   │   ├── logic/
 │   │   ├── models/
-│   │   └── screens/
+│   │   ├── screens/
+│   │   └── theme/
 │   ├── test/
 │   ├── screenshots/
 │   └── ...
@@ -32,6 +33,7 @@ tau-csc307-holiday-2410mss078/
     │   ├── logic/
     │   ├── models/
     │   ├── screens/
+    │   ├── theme/
     │   ├── utils/
     │   └── widgets/
     ├── test/
@@ -45,28 +47,33 @@ Each app is a complete, standalone Flutter project with its own `pubspec.yaml`, 
 
 ## App 2 — Smart Unit & CGPA Calculator
 
-A two-tab utility app for students.
+A two-tab utility app for students, redesigned with a dark navy dashboard theme, cyan/teal accents and a responsive layout.
 
 ### Features
 
 **Tab 1 — Unit Converter**
-- Three conversion categories: **Temperature** (°C / °F / K), **Length** (m / ft / cm / km / mi / in) and **Weight** (kg / lb / g / oz).
-- Live conversion as you type, with a swap-units button and clear button.
+- Three conversion categories (pill selector): **Temperature** (°C / °F / K), **Length** (m / ft / cm / km / mi / in) and **Weight** (kg / lb / g / oz).
+- FROM/TO dropdowns with live conversion as you type, a swap-units button, clear button and copy-result button.
+- **Quick conversions** grid for the active category, a **Show formula** panel with the formula or conversion factor, and a **Recent** conversions history.
 - Input validation for non-numeric input and temperatures below absolute zero.
 
 **Tab 2 — Quick CGPA Calculator**
 - Add a course with title, credit units (validated 1–6) and grade (A–F, Nigerian 5-point scale).
-- GPA, total units, quality points and degree classification update dynamically.
-- Remove any course; optionally add previous CGPA and units to compute a cumulative CGPA (CGPA).
+- GPA ring gauge, total units, quality points and degree classification update dynamically as courses are added or removed.
+- Course list with per-course grade badges, a colour-coded grade scale, remove-course Undo and a Reset button.
+- Optionally add previous CGPA and units to compute a cumulative CGPA (CGPA).
 - Form validation prevents empty titles, non-numeric or out-of-range units.
+- Two-column dashboard on wide screens (form/courses on the left, GPA summary/about on the right) that stacks cleanly on phones.
 
-**Key widgets/concepts:** `StatefulWidget`, `TextEditingController`, `DropdownButton`, `SegmentedButton`, `TabBar`/`TabBarView`, `Form` validation, pure Dart logic classes.
+**Key widgets/concepts:** `StatefulWidget`, `TextEditingController`, `DropdownButton`, `TabBar`/`TabBarView`, `Form` validation, `CustomPainter` (GPA ring), `LayoutBuilder` responsive layout, `ExpansionTile`, pure Dart logic classes.
 
 ### Screenshots
 
 ![App 2 — Unit Converter](app2_unit_converter/screenshots/unit_converter.png)
 
 ![App 2 — CGPA Calculator](app2_unit_converter/screenshots/cgpa_calculator.png)
+
+![App 2 — CGPA Courses and Grade Scale](app2_unit_converter/screenshots/cgpa_courses.png)
 
 ### Run & Test
 
@@ -83,18 +90,20 @@ Unit tests cover the conversion maths and GPA/CGPA logic; widget tests cover liv
 
 ## App 3 — Personal Expense & Budget Tracker
 
-A multi-screen app for tracking daily holiday spending.
+A multi-screen app for tracking daily holiday spending, redesigned with a clean fintech-style light UI, navy cards with colour accents, teal highlights and a bottom navigation bar.
 
 ### Features
-- **Home screen:** summary card showing total income, total expenses and remaining balance, plus a scrollable list of transactions.
-- **Add Transaction screen** (pushed with `Navigator.push`): title, amount, category (Food, Transport, Data, Other), Income/Expense toggle and date picker (`showDatePicker`).
-- **Filtering:** filter transactions by type (All / Income / Expense) and by category; shows how many transactions match.
+- **Home dashboard:** greeting header with avatar, quick actions and a navy balance card with total balance, total income and total expenses.
+- **Top 5 expenses:** horizontally scrollable coloured cards ranking spending by category for the week.
+- **Spend vs budget:** two-column budget cards with spending progress bars, amount left (or over budget) for Food, Transport, Data and Other.
+- **Transactions:** filter by type (All / Income / Expense) and category with a live "Showing X of Y" count and an empty state when nothing matches, plus a scrollable transaction list.
+- **Add Transaction screen** (pushed with `Navigator.push`): live amount preview, income/expense `SegmentedButton` toggle, title, amount, category (Food, Transport, Data, Other), date picker (`showDatePicker`) and a fixed Save Transaction bar.
 - **Swipe-to-delete:** dismiss a transaction with `Dismissible`; an Undo `SnackBar` restores it.
+- **Bottom navigation tabs:** Home, Budget (Budget Planner with total weekly budget and per-category progress), Activity (Spending Insights with category breakdown bars) and Menu (about + feature summary), plus an About bottom sheet.
 - Input validation for empty titles, non-numeric amounts and amounts less than or equal to zero.
-- Clean empty-state UI when filters match nothing.
-- The app starts with a few sample transactions so the summary and filters can be demonstrated immediately.
+- The app starts with a few sample transactions so the dashboard, budgets and filters can be demonstrated immediately.
 
-**Key widgets/concepts:** multi-screen navigation (`Navigator.push`/`pop`), `ListView.builder`, model class (`Transaction`), `Dismissible`, `SnackBar` with Undo, `showDatePicker`, `ChoiceChip` filters.
+**Key widgets/concepts:** multi-screen navigation (`Navigator.push`/`pop`), `IndexedStack` bottom navigation, `SegmentedButton`, model class (`Transaction`), `Dismissible`, `SnackBar` with Undo, `showDatePicker`, `showModalBottomSheet`, `LayoutBuilder`/`Wrap` grids and custom filter pills.
 
 ### Screenshots
 
@@ -103,6 +112,8 @@ A multi-screen app for tracking daily holiday spending.
 ![App 3 — Add Transaction](app3_expense_tracker/screenshots/add_transaction.png)
 
 ![App 3 — Filtered Transactions](app3_expense_tracker/screenshots/filtered_transactions.png)
+
+![App 3 — Budget Planner](app3_expense_tracker/screenshots/budget_planner.png)
 
 ### Run & Test
 
