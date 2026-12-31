@@ -1,7 +1,7 @@
 # TAU-CSC 307 Holiday Practical Assignment — Flutter Apps
 
-**Student:** John Oreoluwa Obamomi  
-**Matric No.:** 2410MSS078  
+**Student:** OBAMOMI JOHN OREOLUWA  
+**Matric No.:** 24/10MSS078  
 **Department:** Software Engineering  
 **Course:** TAU-CSC 307 — Mobile App Development with Flutter (Harmattan Semester)  
 **Flutter version:** Flutter 3.50.4 (stable) / Dart 3.14.4
