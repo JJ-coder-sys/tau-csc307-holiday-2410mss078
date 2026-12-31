@@ -25,8 +25,9 @@ void main() {
     expect(find.text('Please enter a valid number.'), findsWidgets);
   });
 
-  testWidgets('adds courses and calculates GPA on the CGPA tab',
-      (tester) async {
+  testWidgets('adds courses and calculates GPA on the CGPA tab', (
+    tester,
+  ) async {
     await tester.pumpWidget(const SmartStudentApp());
 
     await tester.tap(find.text('CGPA'));

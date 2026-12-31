@@ -7,10 +7,10 @@ enum UnitCategory { temperature, length, weight }
 
 extension UnitCategoryLabel on UnitCategory {
   String get label => switch (this) {
-        UnitCategory.temperature => 'Temperature',
-        UnitCategory.length => 'Length',
-        UnitCategory.weight => 'Weight',
-      };
+    UnitCategory.temperature => 'Temperature',
+    UnitCategory.length => 'Length',
+    UnitCategory.weight => 'Weight',
+  };
 }
 
 class UnitOption {
@@ -97,10 +97,7 @@ double convertUnit({
   required String toId,
 }) {
   if (category == UnitCategory.temperature) {
-    return _temperatureFromCelsius(
-      _temperatureToCelsius(value, fromId),
-      toId,
-    );
+    return _temperatureFromCelsius(_temperatureToCelsius(value, fromId), toId);
   }
   final from = unitById(category, fromId);
   final to = unitById(category, toId);

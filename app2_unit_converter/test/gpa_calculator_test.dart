@@ -79,13 +79,6 @@ void main() {
   });
 
   test('grade points follow the 5-point scale', () {
-    expect(gradePoints, {
-      'A': 5,
-      'B': 4,
-      'C': 3,
-      'D': 2,
-      'E': 1,
-      'F': 0,
-    });
+    expect(gradePoints, {'A': 5, 'B': 4, 'C': 3, 'D': 2, 'E': 1, 'F': 0});
   });
 }
