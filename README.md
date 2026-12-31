@@ -6,7 +6,6 @@
 **Course:** TAU-CSC 307 — Mobile App Development with Flutter (Harmattan Semester)  
 **Flutter version:** Flutter 3.50.4 (stable) / Dart 3.14.4
 
-> Software Engineering students are required to pick **two** of the four mobile apps.
 > This repository contains **App 2 — Smart Unit & CGPA Calculator** and **App 3 — Personal Expense & Budget Tracker**.
 
 **Platform:** Both apps are **Android mobile applications** built with Flutter. Each project contains a full Android Gradle setup (`android/` folder, `MainActivity.kt`, manifest and launcher icons), and running `flutter run` with an Android device or emulator installed launches the mobile app. The `web/` folder is only used to capture the screenshots in this repository and for an optional online preview; it is not the submission.
