@@ -132,10 +132,289 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _clearFilters() {
+    final hadFilters = _typeFilter != null || _categoryFilter != null;
     setState(() {
       _typeFilter = null;
       _categoryFilter = null;
     });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            hadFilters ? 'Filters cleared.' : 'No filters are active.',
+          ),
+        ),
+      );
+  }
+
+  void _applyCategoryFilter(TransactionCategory category) {
+    setState(() {
+      _tabIndex = 0;
+      _typeFilter = null;
+      _categoryFilter = category;
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text('${category.label} filter applied.')),
+      );
+  }
+
+  void _showBalancesSheet(ExpenseSummary summary) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => Container(
+        decoration: const BoxDecoration(
+          color: ExpenseColors.card,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 42,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: ExpenseColors.line,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: ExpenseColors.teal.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(
+                        Icons.account_balance_wallet_outlined,
+                        color: ExpenseColors.tealDark,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Text(
+                        'Balance breakdown',
+                        style: TextStyle(
+                          color: ExpenseColors.ink,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      key: const Key('closeBalancesSheet'),
+                      tooltip: 'Close',
+                      onPressed: () => Navigator.of(sheetContext).pop(),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: ExpenseColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                _BalanceSheetRow(
+                  label: 'Total Balance',
+                  amount: formatCurrency(summary.balance),
+                  color: ExpenseColors.navy,
+                ),
+                const SizedBox(height: 10),
+                _BalanceSheetRow(
+                  label: 'Income',
+                  amount: '+${formatCurrency(summary.totalIncome)}',
+                  color: ExpenseColors.green,
+                ),
+                const SizedBox(height: 10),
+                _BalanceSheetRow(
+                  label: 'Expenses',
+                  amount: '-${formatCurrency(summary.totalExpenses)}',
+                  color: ExpenseColors.red,
+                ),
+                const SizedBox(height: 18),
+                FilledButton.icon(
+                  key: const Key('openInsightsButton'),
+                  onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    setState(() => _tabIndex = 2);
+                  },
+                  icon: const Icon(Icons.pie_chart_outline_rounded, size: 19),
+                  label: const Text('Open spending insights'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showCategorySheet(TransactionCategory category) {
+    final spent = _spentByCategory()[category] ?? 0;
+    final budget = category.weeklyBudget;
+    final left = budget - spent;
+    final items =
+        _transactions
+            .where((transaction) => transaction.category == category)
+            .toList()
+          ..sort((a, b) {
+            final byDate = b.date.compareTo(a.date);
+            return byDate != 0 ? byDate : b.id.compareTo(a.id);
+          });
+    final color = category.color;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) => Container(
+        decoration: const BoxDecoration(
+          color: ExpenseColors.card,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+        child: SafeArea(
+          top: false,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(sheetContext).size.height * 0.78,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 42,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: ExpenseColors.line,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: Icon(category.icon, color: color, size: 21),
+                      ),
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Text(
+                          '${category.label} spending',
+                          style: const TextStyle(
+                            color: ExpenseColors.ink,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        key: const Key('closeCategorySheet'),
+                        tooltip: 'Close',
+                        onPressed: () => Navigator.of(sheetContext).pop(),
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          color: ExpenseColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _CategoryStat(
+                          label: 'Spent',
+                          value: formatCurrency(spent),
+                          valueKey: const Key('categorySheetSpent'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _CategoryStat(
+                          label: 'Weekly budget',
+                          value: formatCurrency(budget),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _CategoryStat(
+                          label: left >= 0 ? 'Left' : 'Over',
+                          value: formatCurrency(left >= 0 ? left : -left),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Transactions (${items.length})',
+                    style: const TextStyle(
+                      color: ExpenseColors.ink,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  if (items.isEmpty)
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: ExpenseColors.background,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: ExpenseColors.line),
+                      ),
+                      child: Text(
+                        'No ${category.label.toLowerCase()} transactions yet.',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: ExpenseColors.muted,
+                          fontSize: 12.5,
+                        ),
+                      ),
+                    )
+                  else
+                    for (final item in items)
+                      _CategorySheetItem(transaction: item, color: color),
+                  const SizedBox(height: 14),
+                  FilledButton.icon(
+                    key: const Key('categorySheetFilterButton'),
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      _applyCategoryFilter(category);
+                    },
+                    icon: const Icon(Icons.filter_list_rounded, size: 19),
+                    label: const Text('View in transactions'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   void _showInfoSheet() {
@@ -288,17 +567,27 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _BalanceHero(balance: summary.balance),
+          _BalanceHero(
+            balance: summary.balance,
+            onBalancesTap: () => _showBalancesSheet(summary),
+          ),
           const SizedBox(height: 14),
           _IncomeExpenseCard(summary: summary),
           const SizedBox(height: 20),
           const _SectionHeader(title: 'Top 5 expenses', pillText: 'This week'),
           const SizedBox(height: 12),
-          _TopExpenses(transactions: _transactions),
+          _TopExpenses(
+            transactions: _transactions,
+            onCategoryTap: _showCategorySheet,
+          ),
           const SizedBox(height: 20),
           const _SectionHeader(title: 'Spend vs budget', pillText: 'This week'),
           const SizedBox(height: 12),
-          BudgetGrid(spentByCategory: spentByCategory),
+          BudgetGrid(
+            spentByCategory: spentByCategory,
+            keyPrefix: 'homeBudget',
+            onCategoryTap: _showCategorySheet,
+          ),
           const SizedBox(height: 24),
           _SectionHeader(
             title: 'Transactions',
@@ -432,7 +721,11 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          BudgetGrid(spentByCategory: spentByCategory),
+          BudgetGrid(
+            spentByCategory: spentByCategory,
+            keyPrefix: 'budgetTab',
+            onCategoryTap: _showCategorySheet,
+          ),
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(14),
@@ -534,9 +827,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 14),
                 for (final category in TransactionCategory.values) ...[
                   _CategoryBreakdownRow(
+                    key: ValueKey('activityCategory_${category.name}'),
                     category: category,
                     spent: spentByCategory[category] ?? 0,
                     total: totalExpenses,
+                    onTap: () => _showCategorySheet(category),
                   ),
                   if (category != TransactionCategory.values.last)
                     const SizedBox(height: 12),
@@ -778,9 +1073,10 @@ class _DashboardHeader extends StatelessWidget {
 }
 
 class _BalanceHero extends StatelessWidget {
-  const _BalanceHero({required this.balance});
+  const _BalanceHero({required this.balance, required this.onBalancesTap});
 
   final double balance;
+  final VoidCallback onBalancesTap;
 
   @override
   Widget build(BuildContext context) {
@@ -846,29 +1142,41 @@ class _BalanceHero extends StatelessWidget {
                 Row(
                   children: [
                     const Spacer(),
-                    const Text(
-                      'My Balances',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    InkWell(
-                      borderRadius: BorderRadius.circular(999),
-                      onTap: () {},
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.arrow_downward_rounded,
-                          color: ExpenseColors.navy,
-                          size: 18,
+                    Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        key: const Key('myBalancesButton'),
+                        borderRadius: BorderRadius.circular(999),
+                        onTap: onBalancesTap,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Text(
+                                'My Balances',
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                width: 36,
+                                height: 36,
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.arrow_downward_rounded,
+                                  color: ExpenseColors.navy,
+                                  size: 18,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -1071,9 +1379,10 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _TopExpenses extends StatelessWidget {
-  const _TopExpenses({required this.transactions});
+  const _TopExpenses({required this.transactions, required this.onCategoryTap});
 
   final List<Transaction> transactions;
+  final ValueChanged<TransactionCategory> onCategoryTap;
 
   @override
   Widget build(BuildContext context) {
@@ -1129,6 +1438,7 @@ class _TopExpenses extends StatelessWidget {
                   category: top[i].key,
                   amount: top[i].value,
                   color: colors[i % colors.length],
+                  onTap: () => onCategoryTap(top[i].key),
                 ),
               ),
           ],
@@ -1144,21 +1454,21 @@ class _TopExpenseCard extends StatelessWidget {
     required this.category,
     required this.amount,
     required this.color,
+    required this.onTap,
   });
 
   final int rank;
   final TransactionCategory category;
   final double amount;
   final Color color;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: 124,
       height: 130,
-      padding: const EdgeInsets.fromLTRB(12, 13, 12, 14),
       decoration: BoxDecoration(
-        color: color,
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
@@ -1168,50 +1478,62 @@ class _TopExpenseCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.3),
-              shape: BoxShape.circle,
-            ),
-            child: Text(
-              '$rank',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-              ),
+      child: Material(
+        color: color,
+        borderRadius: BorderRadius.circular(22),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: ValueKey('topExpense_${category.name}'),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 13, 12, 14),
+            child: Column(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.3),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    '$rank',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  category.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    formatCurrency(amount),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          const Spacer(),
-          Text(
-            category.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              formatCurrency(amount),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -1418,74 +1740,280 @@ class _EmptyState extends StatelessWidget {
 
 class _CategoryBreakdownRow extends StatelessWidget {
   const _CategoryBreakdownRow({
+    super.key,
     required this.category,
     required this.spent,
     required this.total,
+    this.onTap,
   });
 
   final TransactionCategory category;
   final double spent;
   final double total;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final share = total <= 0 ? 0.0 : (spent / total).clamp(0.0, 1.0);
     final color = category.color;
-    return Row(
-      children: [
-        Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(11),
-          ),
-          child: Icon(category.icon, size: 17, color: color),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      category.label,
-                      style: const TextStyle(
-                        color: ExpenseColors.ink,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(category.icon, size: 17, color: color),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            category.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: ExpenseColors.ink,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          formatCurrency(spent),
+                          style: const TextStyle(
+                            color: ExpenseColors.ink,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: Container(
+                        height: 6,
+                        color: color.withValues(alpha: 0.14),
+                        child: FractionallySizedBox(
+                          alignment: Alignment.centerLeft,
+                          widthFactor: share,
+                          child: Container(color: color),
+                        ),
                       ),
                     ),
-                  ),
-                  Text(
-                    formatCurrency(spent),
-                    style: const TextStyle(
-                      color: ExpenseColors.ink,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: Container(
-                  height: 6,
-                  color: color.withValues(alpha: 0.14),
-                  child: FractionallySizedBox(
-                    alignment: Alignment.centerLeft,
-                    widthFactor: share,
-                    child: Container(color: color),
-                  ),
+                  ],
                 ),
+              ),
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: ExpenseColors.muted,
               ),
             ],
           ),
         ),
-      ],
+      ),
+    );
+  }
+}
+
+class _BalanceSheetRow extends StatelessWidget {
+  const _BalanceSheetRow({
+    required this.label,
+    required this.amount,
+    required this.color,
+  });
+
+  final String label;
+  final String amount;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: ExpenseColors.background,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: ExpenseColors.line),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: ExpenseColors.muted,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(
+                amount,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CategoryStat extends StatelessWidget {
+  const _CategoryStat({
+    required this.label,
+    required this.value,
+    this.valueKey,
+  });
+
+  final String label;
+  final String value;
+  final Key? valueKey;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: ExpenseColors.background,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: ExpenseColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: ExpenseColors.muted,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              key: valueKey,
+              style: const TextStyle(
+                color: ExpenseColors.ink,
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CategorySheetItem extends StatelessWidget {
+  const _CategorySheetItem({required this.transaction, required this.color});
+
+  final Transaction transaction;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final isIncome = transaction.type == TransactionType.income;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: ExpenseColors.background,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: ExpenseColors.line),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Icon(
+              isIncome ? Icons.south_west_rounded : Icons.north_east_rounded,
+              size: 17,
+              color: isIncome ? ExpenseColors.green : ExpenseColors.red,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  transaction.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: ExpenseColors.ink,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  isIncome ? 'Income' : 'Expense',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: ExpenseColors.muted,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '${isIncome ? '+' : '-'}${formatCurrency(transaction.amount)}',
+            style: TextStyle(
+              color: isIncome ? ExpenseColors.green : ExpenseColors.ink,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
