@@ -15,8 +15,7 @@ void main() {
     expect(find.text('Groceries'), findsOneWidget);
   });
 
-  testWidgets('adds a new transaction from the pushed screen',
-      (tester) async {
+  testWidgets('adds a new transaction from the pushed screen', (tester) async {
     await tester.pumpWidget(const ExpenseTrackerApp());
 
     await tester.tap(find.byKey(const Key('addTransactionFab')));
@@ -69,28 +68,31 @@ void main() {
   testWidgets('filters transactions by type and category', (tester) async {
     await tester.pumpWidget(const ExpenseTrackerApp());
 
-    await tester.tap(find.byKey(const Key('typeFilter_income')));
-    await tester.pumpAndSettle();
+    Future<void> tapFilter(Key key) async {
+      final finder = find.byKey(key);
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    await tapFilter(const Key('typeFilter_income'));
     expect(find.text('Holiday Allowance'), findsOneWidget);
     expect(find.text('Groceries'), findsNothing);
 
-    await tester.tap(find.byKey(const Key('typeFilter_all')));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const ValueKey('categoryFilter_food')),
-    );
-    await tester.pumpAndSettle();
+    await tapFilter(const Key('typeFilter_all'));
+    await tapFilter(const ValueKey('categoryFilter_food'));
     expect(find.text('Lunch at Cafeteria'), findsOneWidget);
     expect(find.text('Groceries'), findsOneWidget);
     expect(find.text('Bus Fare'), findsNothing);
 
-    await tester.tap(find.byKey(const Key('typeFilter_income')));
-    await tester.pumpAndSettle();
+    await tapFilter(const Key('typeFilter_income'));
     expect(find.text('No transactions match your filters.'), findsOneWidget);
   });
 
-  testWidgets('swipe-to-delete removes a transaction and Undo restores it',
-      (tester) async {
+  testWidgets('swipe-to-delete removes a transaction and Undo restores it', (
+    tester,
+  ) async {
     await tester.pumpWidget(const ExpenseTrackerApp());
 
     final lunchTile = find.text('Lunch at Cafeteria');

@@ -2,20 +2,20 @@ enum TransactionType { income, expense }
 
 extension TransactionTypeLabel on TransactionType {
   String get label => switch (this) {
-        TransactionType.income => 'Income',
-        TransactionType.expense => 'Expense',
-      };
+    TransactionType.income => 'Income',
+    TransactionType.expense => 'Expense',
+  };
 }
 
 enum TransactionCategory { food, transport, data, other }
 
 extension TransactionCategoryLabel on TransactionCategory {
   String get label => switch (this) {
-        TransactionCategory.food => 'Food',
-        TransactionCategory.transport => 'Transport',
-        TransactionCategory.data => 'Data',
-        TransactionCategory.other => 'Other',
-      };
+    TransactionCategory.food => 'Food',
+    TransactionCategory.transport => 'Transport',
+    TransactionCategory.data => 'Data',
+    TransactionCategory.other => 'Other',
+  };
 }
 
 /// A single income or expense entry.

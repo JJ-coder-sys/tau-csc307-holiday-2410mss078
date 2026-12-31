@@ -58,18 +58,24 @@ void main() {
 
   group('filterTransactions', () {
     test('filters by type', () {
-      final income =
-          filterTransactions(transactions, type: TransactionType.income);
+      final income = filterTransactions(
+        transactions,
+        type: TransactionType.income,
+      );
       expect(income.map((t) => t.title), ['Allowance']);
 
-      final expenses =
-          filterTransactions(transactions, type: TransactionType.expense);
+      final expenses = filterTransactions(
+        transactions,
+        type: TransactionType.expense,
+      );
       expect(expenses.length, 3);
     });
 
     test('filters by category', () {
-      final food =
-          filterTransactions(transactions, category: TransactionCategory.food);
+      final food = filterTransactions(
+        transactions,
+        category: TransactionCategory.food,
+      );
       expect(food.map((t) => t.title), ['Lunch', 'Groceries']);
     });
 
